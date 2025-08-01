@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Indian Quiz App</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    max-width: 500px;
+    margin: 40px auto;
+    padding: 20px;
+    background: #f4f4f4;
+  }
+  h2 {
+    text-align: center;
+  }
+  form {
+    background: white;
+    padding: 20px;
+    border-radius: 6px;
+    box-shadow: 0 0 8px #ccc;
+  }
+  .option {
+    display: block;
+    margin: 10px 0;
+    cursor: pointer;
+  }
+  input[type="radio"] {
+    margin-right: 10px;
+  }
+  button {
+    margin-top: 20px;
+    padding: 8px 16px;
+    cursor: pointer;
+  }
+  .correct {
+    background-color: #c8e6c9;
+  }
+  .incorrect {
+    background-color: #ffcdd2;
+  }
+  #result {
+    text-align: center;
+    font-size: 1.2rem;
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+  <h2>India Quiz</h2>
+  <form id="quizForm">
+    <div id="questionContainer"></div>
+    <button type="submit">Submit Answer</button>
+  </form>
+  <button id="resetBtn" style="display:none;">Reset Quiz</button>
+  <div id="result"></div>
+
+<script>
+  const questions = [
+    {
+      question: "What is the capital of India?",
+      options: ["Mumbai", "Chennai", "New Delhi", "Kolkata"],
+      answer: 2
+    },
+    {
+      question: "Who was the first Prime Minister of India?",
+      options: ["Jawaharlal Nehru", "Indira Gandhi", "Sardar Patel", "Rajendra Prasad"],
+      answer: 0
+    },
+    {
+      question: "Which river is known as the 'Ganga' in India?",
+      options: ["Yamuna", "Godavari", "Ganges", "Narmada"],
+      answer: 2
+    },
+    {
+      question: "What is the national animal of India?",
+      options: ["Lion", "Tiger", "Elephant", "Peacock"],
+      answer: 1
+    },
+    {
+      question: "Which Indian festival is known as the 'Festival of Lights'?",
+      options: ["Holi", "Diwali", "Eid", "Navratri"],
+      answer: 1
+    }
+  ];
+
+  const quizForm = document.getElementById('quizForm');
+  const questionContainer = document.getElementById('questionContainer');
+  const resetBtn = document.getElementById('resetBtn');
+  const resultDiv = document.getElementById('result');
+
+  let currentQuestionIndex = 0;
+  let score = 0;
+  let answered = false;
+
+  function loadQuestion() {
+    answered = false;
+    resetBtn.style.display = 'none';
+    resultDiv.textContent = '';
+    quizForm.querySelector('button[type="submit"]').disabled = false;
+
+    const q = questions[currentQuestionIndex];
+    questionContainer.innerHTML = `<p>${q.question}</p>`;
+    q.options.forEach((opt, idx) => {
+      const optionHTML = `
+        <label class="option" id="option-${idx}">
+          <input type="radio" name="answer" value="${idx}" required />
+          ${opt}
+        </label>`;
+      questionContainer.insertAdjacentHTML('beforeend', optionHTML);
+    });
+  }
+
+  function highlightAnswers(selected) {
+    const q = questions[currentQuestionIndex];
+    for (let i = 0; i < q.options.length; i++) {
+      const label = document.getElementById(`option-${i}`);
+      label.classList.remove('correct', 'incorrect');
+      if (i === q.answer) {
+        label.classList.add('correct');
+      } else if (i === selected && i !== q.answer) {
+        label.classList.add('incorrect');
+      }
+    }
+  }
+
+  quizForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (answered) return;
+
+    const selected = Number(quizForm.answer.value);
+    highlightAnswers(selected);
+
+    if (selected === questions[currentQuestionIndex].answer) {
+      score++;
+    }
+
+    answered = true;
+    quizForm.querySelector('button[type="submit"]').disabled = true;
+
+    if (currentQuestionIndex < questions.length - 1) {
+      setTimeout(() => {
+        currentQuestionIndex++;
+        loadQuestion();
+      }, 1500);
+    } else {
+      setTimeout(() => {
+        resultDiv.textContent = `Quiz completed! Your score: ${score} / ${questions.length}`;
+        resetBtn.style.display = 'inline-block';
+        quizForm.style.display = 'none';
+      }, 1500);
+    }
+  });
+
+  resetBtn.addEventListener('click', () => {
+    currentQuestionIndex = 0;
+    score = 0;
+    quizForm.style.display = 'block';
+    resetBtn.style.display = 'none';
+    loadQuestion();
+    resultDiv.textContent = '';
+  });
+
+  loadQuestion();
+</script>
+</body>
+</html>
